@@ -1,3 +1,14 @@
-httpx==0.28.1
-matplotlib-inline==0.2.2
+# Python 3.12 (Codespaces default). Install: pip install -r requirements.txt
+fastapi==0.165.0
+httpx==0.29.0
+joblib==1.6.0
+lightgbm==4.7.0
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.1
+pydantic==2.14.4
+pytest==9.2.0
 requests==2.34.2
+scikit-learn==1.9.1
+scipy==1.18.1
+uvicorn[standard]==0.54.0
