@@ -57,3 +57,50 @@ if __name__ == "__main__":
     # Save for the report
     summary.to_csv("reports/split_summary.csv", index=False)
     print("\nSaved to reports/split_summary.csv")
+
+  
+    import numpy as np
+    from sklearn.compose import ColumnTransformer
+    from sklearn.pipeline import Pipeline
+    from sklearn.impute import SimpleImputer
+    from sklearn.preprocessing import RobustScaler, FunctionTransformer
+
+V_COLS = [f"V{i}" for i in range(1, 29)]
+RAW_FEATURES = ["Time", "Amount"] + V_COLS
+
+
+def hour_of_day(x):
+    """Convert seconds-since-start into hour of day (0-24)."""
+    return (x % 86400) / 3600
+
+
+def log1p_amount(x):
+    """log(1 + Amount); clip at 0 so negative or odd values can't produce NaN."""
+    return np.log1p(np.clip(x, 0, None))
+
+
+def build_preprocessor():
+    amount = Pipeline([
+        ("imputer", SimpleImputer(strategy="median")),
+        ("log", FunctionTransformer(log1p_amount)),
+        ("scaler", RobustScaler()),
+    ])
+    hour = Pipeline([
+        ("hour", FunctionTransformer(hour_of_day)),
+        ("imputer", SimpleImputer(strategy="median")),
+    ])
+    v_features = SimpleImputer(strategy="median")
+
+    return ColumnTransformer(
+        [
+            ("amount", amount, ["Amount"]),
+            ("hour", hour, ["Time"]),
+            ("v", v_features, V_COLS),
+        ]
+    )
+
+preproc = build_preprocessor()
+X_train = preproc.fit_transform(train[RAW_FEATURES])   # FIT on train only
+X_val = preproc.transform(val[RAW_FEATURES])           # transform only
+X_test = preproc.transform(test[RAW_FEATURES])         # transform only
+print("Shapes:", X_train.shape, X_val.shape, X_test.shape)
