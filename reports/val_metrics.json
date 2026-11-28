@@ -1,0 +1,30 @@
+{
+  "dummy_prior": {
+    "val_pr_auc": 0.001310830738980829
+  },
+  "heuristic_amount_p95": {
+    "val_pr_auc": 0.001788476458772852,
+    "amount_cutoff": 370.00849999999974
+  },
+  "logistic_regression": {
+    "val_pr_auc": 0.8319502917168543,
+    "val_recall_at_p80": 0.7678571428571429
+  },
+  "lightgbm": {
+    "val_pr_auc": 0.8419323279221207,
+    "val_recall_at_p80": 0.8035714285714286,
+    "threshold_cost_min": 0.991,
+    "threshold_precision80": 0.9386388519749359,
+    "val_expected_cost": 403.56,
+    "val_flagged": 44,
+    "best_params": {
+      "subsample": 0.8,
+      "reg_lambda": 10,
+      "num_leaves": 15,
+      "min_child_samples": 20,
+      "learning_rate": 0.02,
+      "colsample_bytree": 0.8
+    },
+    "best_iteration": 297
+  }
+}
