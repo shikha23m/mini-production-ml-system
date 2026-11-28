@@ -42,7 +42,7 @@ Client --> POST /predict --> Pydantic validation (422 on bad input)
 Developed on GitHub Codespaces, Python 3.14. Other recent Python 3 versions should also work, but retrain if you see joblib/version warnings.
 
 ```bash
-git clone https://github.com/<username>/mini-production-ml-system.git
+git clone https://github.com/shikha23m/mini-production-ml-system.git
 cd mini-production-ml-system
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate

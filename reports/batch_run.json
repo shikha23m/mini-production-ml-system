@@ -1,0 +1,15 @@
+{
+  "input": "data/batch_input_sample.csv",
+  "output": "reports/batch_predictions.csv",
+  "model_version": "1.0.0",
+  "records": 42722,
+  "rejected": 2,
+  "flagged_fraud": 39,
+  "modes": {
+    "model": 42720,
+    "rejected": 2
+  },
+  "seconds_total": 1.221,
+  "seconds_scoring_loop": 1.194,
+  "records_per_sec_end_to_end": 34996.5
+}
