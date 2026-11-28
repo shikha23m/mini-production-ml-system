@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.venv/
+data/*.csv
+full_freeze.txt
+.pytest_cache/
+.ipynb_checkpoints/
