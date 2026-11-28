@@ -8,7 +8,10 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+# from fastapi import FastAPI
 
 from src.data_pipeline import RAW_FEATURES   # also makes pickled preprocessor functions importable
 from src.serving.schemas import PredictionResponse, Transaction
@@ -40,6 +43,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Fraud Detection API", version="1.0.0", lifespan=lifespan)
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    """Return a clean 422 without echoing the raw input back (it can contain NaN/inf)."""
+    errors = [
+        {"loc": [str(p) for p in e.get("loc", [])],
+         "msg": e.get("msg"),
+         "type": e.get("type")}
+        for e in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 # ---------- scoring tiers ----------

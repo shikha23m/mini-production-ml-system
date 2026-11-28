@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0 -- /workspaces/mini-production-ml-system/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspaces/mini-production-ml-system
+configfile: pytest.ini
+testpaths: tests
+plugins: platformdirs-4.14.9, anyio-4.16.0
+collecting ... collected 29 items
+
+tests/test_api.py::test_health_ok PASSED                                 [  3%]
+tests/test_api.py::test_valid_prediction PASSED                          [  6%]
+tests/test_api.py::test_deterministic PASSED                             [ 10%]
+tests/test_api.py::test_missing_v_features_are_imputed PASSED            [ 13%]
+tests/test_api.py::test_null_v_feature_is_imputed PASSED                 [ 17%]
+tests/test_api.py::test_zero_amount_ok PASSED                            [ 20%]
+tests/test_api.py::test_bad_payloads_rejected[body0] PASSED              [ 24%]
+tests/test_api.py::test_bad_payloads_rejected[body1] PASSED              [ 27%]
+tests/test_api.py::test_bad_payloads_rejected[body2] PASSED              [ 31%]
+tests/test_api.py::test_bad_payloads_rejected[body3] PASSED              [ 34%]
+tests/test_api.py::test_bad_payloads_rejected[body4] PASSED              [ 37%]
+tests/test_api.py::test_bad_payloads_rejected[body5] PASSED              [ 41%]
+tests/test_api.py::test_bad_payloads_rejected[body6] PASSED              [ 44%]
+tests/test_api.py::test_bad_payloads_rejected[body7] PASSED              [ 48%]
+tests/test_api.py::test_bad_payloads_rejected[body8] PASSED              [ 51%]
+tests/test_api.py::test_bad_payloads_rejected[body9] PASSED              [ 55%]
+tests/test_api.py::test_bad_payloads_rejected[body10] PASSED             [ 58%]
+tests/test_api.py::test_nan_and_inf_rejected[{"txn_id":"a","Time":100,"Amount":NaN}] PASSED [ 62%]
+tests/test_api.py::test_nan_and_inf_rejected[{"txn_id":"a","Time":100,"Amount":Infinity}] PASSED [ 65%]
+tests/test_api.py::test_nan_and_inf_rejected[{"txn_id":"a","Time":100,"Amount":50,"V3":NaN}] PASSED [ 68%]
+tests/test_api.py::test_invalid_json_rejected PASSED                     [ 72%]
+tests/test_api.py::test_empty_body_rejected PASSED                       [ 75%]
+tests/test_api.py::test_fallback_heuristic PASSED                        [ 79%]
+tests/test_api.py::test_fallback_heuristic_flags_large_amount PASSED     [ 82%]
+tests/test_api.py::test_fallback_prior PASSED                            [ 86%]
+tests/test_api.py::test_model_mode_restored_after_fallback PASSED        [ 89%]
+tests/test_api.py::test_preprocessor_output_matches_model_features PASSED [ 93%]
+tests/test_api.py::test_preprocessor_handles_nan PASSED                  [ 96%]
+tests/test_api.py::test_metadata_has_required_keys PASSED                [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /workspaces/mini-production-ml-system/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 29 passed, 1 warning in 2.44s =========================
