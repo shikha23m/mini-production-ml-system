@@ -1,0 +1,4 @@
+split,rows,frauds,fraud_rate_%,time_start_s,time_end_s
+train,199364,384,0.1926,0.0,132928.0
+validation,42721,56,0.1311,132929.0,151328.0
+test,42722,52,0.1217,151328.0,172792.0
