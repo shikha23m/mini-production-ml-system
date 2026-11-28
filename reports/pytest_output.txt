@@ -43,4 +43,4 @@ tests/test_api.py::test_metadata_has_required_keys PASSED                [100%]
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 29 passed, 1 warning in 2.44s =========================
+======================== 29 passed, 1 warning in 2.51s =========================
