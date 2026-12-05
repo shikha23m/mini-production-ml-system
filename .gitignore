@@ -226,4 +226,7 @@ __marimo__/
 data/*.csv
 full_freeze.txt
 .pytest_cache/
-.ipynb_checkpoints/
+.ipynb_checkpoints/.vscode/
+reports/batch_predictions.csv
+.vscode/
+reports/batch_predictions.csv

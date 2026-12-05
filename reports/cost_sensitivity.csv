@@ -1,0 +1,7 @@
+fp_cost,model,cost
+1,logistic_regression,2395.4
+1,lightgbm,2628.92
+5,logistic_regression,2487.4
+5,lightgbm,2640.92
+20,logistic_regression,2832.4
+20,lightgbm,2685.92

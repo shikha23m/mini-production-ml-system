@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph OFFLINE["Offline training pipeline"]
+        direction LR
+        D[("data/creditcard.csv")] --> DP["data_pipeline.py<br/>temporal split"]
+        DP --> TRN["train.py<br/>fit, tune, threshold"]
+        TRN --> EVA["evaluate.py<br/>test metrics, figures"]
+        TRN --> ART[("artifacts/<br/>model.joblib<br/>preprocessor.joblib<br/>metadata.json<br/>reference_stats.json")]
+    end
+
+    ART -->|"loaded once at startup"| API
+    ART -->|"loaded per run"| BATCH
+
+    subgraph ONLINE["Online path: FastAPI"]
+        direction TB
+        C["Client"] -->|"POST /predict"| API["FastAPI service"]
+        C -->|"GET /health"| API
+        API --> VAL{"Pydantic<br/>validation"}
+        VAL -->|"invalid"| E422["422 error<br/>input not echoed"]
+        VAL -->|"valid"| SCORE["Preprocessor + LightGBM<br/>score vs threshold"]
+        SCORE --> RESP["Response<br/>fraud_score, is_fraud,<br/>mode, latency_ms"]
+    end
+
+    subgraph BATCHP["Batch path: CLI"]
+        direction TB
+        IN["input CSV"] --> BATCH["predict_batch.py<br/>chunked, vectorized"]
+        BATCH --> OUT["output CSV<br/>with txn_id"]
+    end
+
+    subgraph MON["Monitoring"]
+        direction TB
+        API -.->|"logs: latency, mode,<br/>errors, scores"| LOGS["System metrics<br/>and logs"]
+        RESP -.-> DRIFT["drift.py<br/>PSI and KS vs reference"]
+        ART -.->|"reference stats"| DRIFT
+        DRIFT --> ALERT["Alert or<br/>retrain trigger"]
+    end

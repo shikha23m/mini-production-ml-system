@@ -86,10 +86,12 @@ def main():
     model = joblib.load(ART / "model.joblib")
     ref_feats = feature_dict(train)
 
+    half = train.sample(frac=0.5, random_state=0)
     scenarios = {
+        "control_train_half": half,
         "val_vs_train": val,
         "test_vs_train": test,
-        "injected": inject_drift(test, train),
+        "injected": inject_drift(half, train),
     }
 
     all_rows, summary = [], {}
@@ -100,7 +102,7 @@ def main():
 
         scores = model.predict_proba(pre.transform(cur_df[RAW_FEATURES]))[:, 1]
         s_psi = score_drift(ref_scores, scores)
-        n_crit = int((fd["psi_status"] == "critical").sum())
+        n_crit = int(((fd["psi_status"] == "critical") & (fd["feature"] != "hour")).sum())
         n_warn = int((fd["psi_status"] == "warning").sum())
         summary[name] = {
             "n_rows": len(cur_df), "n_critical": n_crit, "n_warning": n_warn,

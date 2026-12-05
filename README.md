@@ -133,6 +133,14 @@ FORCE_MODEL_FAILURE=1 FORCE_HEURISTIC_FAILURE=1 uvicorn src.serving.app:app --po
 The fallbacks are degraded modes: on the test set the Amount rule was worse than no model, so fallback
 decisions should be routed to manual review.
 
+### Batch scoring
+
+```bash
+python -m src.serving.predict_batch --input <file.csv> --output <predictions.csv>
+```
+Input needs `Time` and `Amount` (and optionally `txn_id`, `V1`..`V28`). Output columns: `txn_id`,
+`fraud_score`, `is_fraud`, `mode`, `model_version`. Invalid rows are marked `rejected`.
+
 ## 5. Benchmark
 
 Start the server, then in a second terminal:
@@ -197,12 +205,14 @@ src/
   train.py              # baselines, LightGBM, threshold tuning, artifact export
   evaluate.py           # test metrics, figures, bootstrap CI, cost sensitivity
   drift.py              # PSI / KS drift monitoring
+  predict_batch.py      # batch scoring
   serving/
     app.py              # FastAPI service with tiered fallback
     schemas.py          # Pydantic request/response schemas
     benchmark.py        # latency and throughput profiling
 tests/
   test_api.py           # 29 tests: validation, fallback, determinism, artifact integrity
+  test_batch.py         # 32 tests: validation, fallback, determinism, artifact integrity
 ```
 
 ## 9. Limitations
@@ -213,3 +223,4 @@ tests/
 - Scores are not calibrated probabilities; the $5 false-alarm cost is an assumption.
 - Client and server share one VM during benchmarking, and results vary between runs.
 - Labels in production arrive with delay, so performance monitoring lags drift monitoring.
+

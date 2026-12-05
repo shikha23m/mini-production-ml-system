@@ -130,6 +130,31 @@ def main():
 
     log.info("Saved reports/test_metrics.csv|json and figures in %s/", FIG)
 
+    # Bootstrap 95% CI for PR-AUC (uncertainty from only 52 frauds)
+    rng = np.random.default_rng(42)
+    boot = {"logistic_regression": [], "lightgbm": []}
+    n = len(y_te)
+    for _ in range(300):
+        idx = rng.integers(0, n, n)
+        if y_te[idx].sum() == 0:
+            continue
+        for k in boot:
+            boot[k].append(average_precision_score(y_te[idx], scores_te[k][idx]))
+    ci = {k: [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))]
+        for k, v in boot.items()}
+    json.dump(ci, open("reports/pr_auc_ci.json", "w"), indent=2)
+    print("PR-AUC 95% bootstrap CI:", ci)
+
+    # Cost sensitivity for the false-alarm cost
+    sens = []
+    for fp_cost in (1, 5, 20):
+        for name in ("logistic_regression", "lightgbm"):
+            sens.append({"fp_cost": fp_cost, "model": name,
+                         "cost": expected_cost(y_te, pred_te[name], amt_te, fp_cost)})
+    sens_df = pd.DataFrame(sens)
+    sens_df.to_csv("reports/cost_sensitivity.csv", index=False)
+    print(sens_df.pivot(index="fp_cost", columns="model", values="cost").round(0))
 
 if __name__ == "__main__":
     main()
+

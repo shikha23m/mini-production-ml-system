@@ -1,0 +1,17 @@
+flowchart TD
+    REQ["POST /predict"] --> V{"Payload valid?"}
+    V -->|"no"| R422["422 Unprocessable<br/>structured error"]
+    V -->|"yes"| T1{"Tier 1<br/>LightGBM scoring OK?"}
+
+    T1 -->|"yes"| M["mode = model<br/>score >= threshold"]
+    T1 -->|"exception, timeout,<br/>artifacts not loaded"| T2{"Tier 2<br/>Amount rule OK?"}
+
+    T2 -->|"yes"| H["mode = fallback_heuristic<br/>flag if Amount > train p95"]
+    T2 -->|"no"| P["mode = fallback_prior<br/>score = training fraud rate<br/>is_fraud = false"]
+
+    M --> OUT["200 response"]
+    H --> OUT
+    P --> OUT
+    H -.->|"degraded: route to<br/>manual review"| REV["Manual review queue"]
+    P -.-> REV
+    OUT --> LOG["Log mode and latency<br/>alert if fallback rate > 5%"]

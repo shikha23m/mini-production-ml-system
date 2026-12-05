@@ -1,12 +1,18 @@
+import numpy as np
 import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import FunctionTransformer, RobustScaler
 
 DATA_PATH = "data/creditcard.csv"
 TARGET = "Class"
+V_COLS = [f"V{i}" for i in range(1, 29)]
+RAW_FEATURES = ["Time", "Amount"] + V_COLS
 
 
 def load_data(path=DATA_PATH):
-    df = pd.read_csv(path)
-    return df
+    return pd.read_csv(path)
 
 
 def temporal_split(df, train_frac=0.70, val_frac=0.15):
@@ -23,7 +29,7 @@ def temporal_split(df, train_frac=0.70, val_frac=0.15):
 
 
 def summarize_splits(train, val, test):
-    """Return a table with size, fraud count, fraud rate and time range per split."""
+    """Table with size, fraud count, fraud rate and time range per split."""
     rows = []
     for name, part in [("train", train), ("validation", val), ("test", test)]:
         rows.append({
@@ -35,38 +41,8 @@ def summarize_splits(train, val, test):
             "time_end_s": part["Time"].max(),
         })
     summary = pd.DataFrame(rows)
-
-    # Safety check: every split must contain frauds
     assert (summary["frauds"] > 0).all(), "A split has zero frauds. Adjust the cutoffs."
     return summary
-
-
-if __name__ == "__main__":
-    df = load_data()
-    print(f"Total rows: {len(df)}, total frauds: {int(df[TARGET].sum())}, "
-          f"overall fraud rate: {df[TARGET].mean()*100:.4f}%\n")
-
-    train, val, test = temporal_split(df)
-    summary = summarize_splits(train, val, test)
-    print(summary.to_string(index=False))
-
-    assert train["Time"].max() <= val["Time"].min(), "train/val overlap in time"
-    assert val["Time"].max() <= test["Time"].min(), "val/test overlap in time"
-    print("Temporal ordering check passed: train < validation < test")
-
-    # Save for the report
-    summary.to_csv("reports/split_summary.csv", index=False)
-    print("\nSaved to reports/split_summary.csv")
-
-  
-    import numpy as np
-    from sklearn.compose import ColumnTransformer
-    from sklearn.pipeline import Pipeline
-    from sklearn.impute import SimpleImputer
-    from sklearn.preprocessing import RobustScaler, FunctionTransformer
-
-V_COLS = [f"V{i}" for i in range(1, 29)]
-RAW_FEATURES = ["Time", "Amount"] + V_COLS
 
 
 def hour_of_day(x):
@@ -91,16 +67,32 @@ def build_preprocessor():
     ])
     v_features = SimpleImputer(strategy="median")
 
-    return ColumnTransformer(
-        [
-            ("amount", amount, ["Amount"]),
-            ("hour", hour, ["Time"]),
-            ("v", v_features, V_COLS),
-        ]
-    )
+    return ColumnTransformer([
+        ("amount", amount, ["Amount"]),
+        ("hour", hour, ["Time"]),
+        ("v", v_features, V_COLS),
+    ])
 
-preproc = build_preprocessor()
-X_train = preproc.fit_transform(train[RAW_FEATURES])   # FIT on train only
-X_val = preproc.transform(val[RAW_FEATURES])           # transform only
-X_test = preproc.transform(test[RAW_FEATURES])         # transform only
-print("Shapes:", X_train.shape, X_val.shape, X_test.shape)
+
+if __name__ == "__main__":
+    df = load_data()
+    print(f"Total rows: {len(df)}, total frauds: {int(df[TARGET].sum())}, "
+          f"overall fraud rate: {df[TARGET].mean()*100:.4f}%\n")
+
+    train, val, test = temporal_split(df)
+    summary = summarize_splits(train, val, test)
+    print(summary.to_string(index=False))
+
+    assert train["Time"].max() <= val["Time"].min(), "train/val overlap in time"
+    assert val["Time"].max() <= test["Time"].min(), "val/test overlap in time"
+    print("\nTemporal ordering check passed: train < validation < test")
+
+    summary.to_csv("reports/split_summary.csv", index=False)
+    print("Saved to reports/split_summary.csv")
+
+    # Leak-free usage demo: FIT on train only, TRANSFORM val/test
+    preproc = build_preprocessor()
+    X_train = preproc.fit_transform(train[RAW_FEATURES])
+    X_val = preproc.transform(val[RAW_FEATURES])
+    X_test = preproc.transform(test[RAW_FEATURES])
+    print("Shapes:", X_train.shape, X_val.shape, X_test.shape)

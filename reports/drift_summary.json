@@ -1,7 +1,44 @@
 {
+  "control_train_half": {
+    "n_rows": 99682,
+    "n_critical": 0,
+    "n_warning": 0,
+    "n_ks_flagged": 0,
+    "score_psi": 0.01883996404241641,
+    "score_psi_status": "stable",
+    "pct_flagged_by_model": 0.19361569791938363,
+    "retrain_recommended": false,
+    "top_features": [
+      {
+        "feature": "V6",
+        "psi": 0.0,
+        "psi_status": "stable"
+      },
+      {
+        "feature": "V15",
+        "psi": 0.0,
+        "psi_status": "stable"
+      },
+      {
+        "feature": "Amount",
+        "psi": 0.0,
+        "psi_status": "stable"
+      },
+      {
+        "feature": "V7",
+        "psi": 0.0,
+        "psi_status": "stable"
+      },
+      {
+        "feature": "V23",
+        "psi": 0.0,
+        "psi_status": "stable"
+      }
+    ]
+  },
   "val_vs_train": {
     "n_rows": 42721,
-    "n_critical": 5,
+    "n_critical": 4,
     "n_warning": 10,
     "n_ks_flagged": 15,
     "score_psi": 0.0,
@@ -38,7 +75,7 @@
   },
   "test_vs_train": {
     "n_rows": 42722,
-    "n_critical": 6,
+    "n_critical": 5,
     "n_warning": 9,
     "n_ks_flagged": 16,
     "score_psi": 0.003764779297179954,
@@ -74,39 +111,39 @@
     ]
   },
   "injected": {
-    "n_rows": 42722,
-    "n_critical": 8,
-    "n_warning": 9,
-    "n_ks_flagged": 18,
-    "score_psi": 0.057450432683176206,
+    "n_rows": 99682,
+    "n_critical": 2,
+    "n_warning": 0,
+    "n_ks_flagged": 2,
+    "score_psi": 0.03606385325149404,
     "score_psi_status": "stable",
-    "pct_flagged_by_model": 0.09128786105519406,
-    "retrain_recommended": true,
+    "pct_flagged_by_model": 0.18458698661744347,
+    "retrain_recommended": false,
     "top_features": [
       {
-        "feature": "hour",
-        "psi": 5.707,
-        "psi_status": "critical"
-      },
-      {
         "feature": "V14",
-        "psi": 1.017,
+        "psi": 1.521,
         "psi_status": "critical"
       },
       {
-        "feature": "V1",
-        "psi": 1.014,
+        "feature": "Amount",
+        "psi": 0.394,
         "psi_status": "critical"
       },
       {
-        "feature": "V3",
-        "psi": 0.75,
-        "psi_status": "critical"
+        "feature": "V6",
+        "psi": 0.0,
+        "psi_status": "stable"
       },
       {
-        "feature": "V28",
-        "psi": 0.532,
-        "psi_status": "critical"
+        "feature": "V15",
+        "psi": 0.0,
+        "psi_status": "stable"
+      },
+      {
+        "feature": "V7",
+        "psi": 0.0,
+        "psi_status": "stable"
       }
     ]
   }

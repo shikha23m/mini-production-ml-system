@@ -1,0 +1,16 @@
+flowchart LR
+    RAW[("creditcard.csv<br/>284,807 rows")] --> SORT["Sort by Time"]
+    SORT --> TR["Train<br/>oldest 70%"]
+    SORT --> VA["Validation<br/>next 15%"]
+    SORT --> TE["Test<br/>newest 15%"]
+
+    TR -->|"fit_transform"| PRE["Preprocessor<br/>impute, log1p, scale, hour"]
+    PRE -->|"fitted on TRAIN only"| FITTED["Fitted pipeline<br/>preprocessor.joblib"]
+    VA -->|"transform only"| FITTED
+    TE -->|"transform only"| FITTED
+    INF["Inference requests<br/>API and batch"] -->|"transform only"| FITTED
+
+    FITTED --> MODEL["LightGBM<br/>class-weighted"]
+    VA -.->|"early stopping, tuning,<br/>threshold selection"| MODEL
+    TE -.->|"final evaluation, used once"| EVAL["evaluate.py"]
+    MODEL --> EVAL
